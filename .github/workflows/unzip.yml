@@ -1,10 +1,10 @@
-name: Unzip source archive
+name: Unzip source
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'native-source/original-source.zip'
+      - 'source.zip'
 
 permissions:
   contents: write
@@ -12,27 +12,22 @@ permissions:
 jobs:
   unzip:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Extract ZIP
         run: |
-          test -f native-source/original-source.zip
-          mkdir -p native-source/unpacked
-          unzip -o native-source/original-source.zip -d native-source/unpacked
+          mkdir -p extracted
+          unzip -o source.zip -d extracted
 
-      - name: Commit extracted files
+      - name: Save extracted files
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add native-source/unpacked
-          if git diff --cached --quiet; then
-            echo "No extracted-file changes to commit."
-          else
-            git commit -m "Extract native source archive"
+          git config user.email "41898282+users.noreply.github.com"
+          git add extracted
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract source ZIP"
             git push
           fi
-
